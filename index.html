@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>MihirOne</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#1a2940;--text:#edf3fb;--muted:#9fb0c5;--accent:#70a7ff;--line:#26364d;--green:#47c995;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:86px}
+header{padding:20px 18px 14px;background:linear-gradient(145deg,#172943,#101827);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:800}.headrow{display:flex;align-items:center;justify-content:space-between;margin-top:5px}h1{font-size:23px;margin:0}.date{font-size:12px;color:var(--muted)}
+main{padding:16px;max-width:760px;margin:auto}.nav{position:fixed;bottom:0;left:0;right:0;background:#101a2a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav button b{font-size:19px}.nav button.active{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.metric{font-size:24px;font-weight:800;margin-top:5px}.muted{color:var(--muted);font-size:12px}.section{font-size:17px;font-weight:750;margin:18px 0 10px}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button{min-height:76px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--text);padding:13px;font-weight:700}.quick span{display:block;font-size:22px;margin-bottom:5px}
+input,select,textarea{width:100%;background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;margin:5px 0 11px}textarea{min-height:110px;resize:vertical}label{font-size:12px;color:var(--muted)}
+button.primary{background:var(--accent);color:#071326;border:0;border-radius:10px;padding:12px 15px;font-weight:800;width:100%;margin-top:4px}button.secondary,.smallbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px}.item{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}.item:last-child{border:0}.item .grow{flex:1;min-width:0}.item strong{display:block;overflow-wrap:anywhere}.tag{font-size:11px;color:var(--muted)}.danger{color:var(--red)}.done{text-decoration:line-through;opacity:.55}.empty{color:var(--muted);font-size:13px;padding:12px 0}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.hidden{display:none!important}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:11px;color:var(--muted)}
+</style></head>
+<body>
+<header><div class="brand">MIHIRONE • PERSONAL LIFE OS</div><div class="headrow"><h1>MihirOne</h1><span class="pill">Private • Offline</span></div><div class="date" id="today"></div></header>
+<main>
+<section id="home">
+ <div class="grid">
+  <div class="card"><div class="muted">Total expenses</div><div class="metric" id="dashExpense">₹0</div></div>
+  <div class="card"><div class="muted">Pending tasks</div><div class="metric" id="dashTasks">0</div></div>
+  <div class="card"><div class="muted">Diary entries</div><div class="metric" id="dashNotes">0</div></div>
+  <div class="card"><div class="muted">Upcoming reminders</div><div class="metric" id="dashReminders">0</div></div>
+ </div>
+ <div class="section">Quick access</div>
+ <div class="quick">
+  <button onclick="show('expenses')"><span>💰</span>Daily expenses</button><button onclick="show('tasks')"><span>✅</span>Tasks & routine</button>
+  <button onclick="show('reminders')"><span>⏰</span>Alarm & reminders</button><button onclick="show('diary')"><span>📔</span>Private diary</button>
+  <button onclick="show('study')"><span>📚</span>Study planner</button><button onclick="show('billing')"><span>🧾</span>Bills & EMI</button>
+ </div>
+ <div class="section">Today's overview</div><div class="panel" id="todayList"></div>
+</section>
+<section id="expenses" class="hidden">
+ <div class="section">Daily Expense Manager</div><div class="panel">
+ <label>Amount (₹)</label><input id="expAmount" type="number" min="1" placeholder="e.g. 250">
+ <label>Category</label><select id="expCat"><option>Food</option><option>Travel / Petrol</option><option>Shopping</option><option>Medical</option><option>Bills</option><option>Education</option><option>Other</option></select>
+ <label>Description</label><input id="expDesc" placeholder="What did you spend on?">
+ <label>Date</label><input id="expDate" type="date"><button class="primary" onclick="addExpense()">Save expense</button></div>
+ <div class="panel"><div class="row"><strong>Expense history</strong><strong id="expenseTotal">₹0</strong></div><div id="expenseList"></div></div>
+</section>
+<section id="tasks" class="hidden">
+ <div class="section">Tasks & Daily Routine</div><div class="panel"><label>Task name</label><input id="taskName" placeholder="e.g. Study Circuit Theory"><div class="row"><div><label>Due date</label><input id="taskDate" type="date"></div><div><label>Priority</label><select id="taskPriority"><option>Normal</option><option>High</option><option>Urgent</option></select></div></div><button class="primary" onclick="addTask()">Add task</button></div>
+ <div class="panel"><strong>My tasks</strong><div id="taskList"></div></div>
+</section>
+<section id="reminders" class="hidden">
+ <div class="section">Alarm & Reminders</div><div class="panel"><label>Reminder title</label><input id="remTitle" placeholder="e.g. Take study break"><div class="row"><div><label>Date</label><input id="remDate" type="date"></div><div><label>Time</label><input id="remTime" type="time"></div></div><label>Repeat</label><select id="remRepeat"><option value="once">Once</option><option value="daily">Every day</option><option value="weekly">Every week</option></select><button class="primary" onclick="addReminder()">Save reminder</button><p class="muted">Allow notifications when your browser asks. For reliable alarms while the app is closed, a native Android app with exact-alarm permission is required.</p><button class="secondary" onclick="enableNotifications()">Enable notifications</button></div>
+ <div class="panel"><strong>Saved reminders</strong><div id="reminderList"></div></div>
+</section>
+<section id="diary" class="hidden">
+ <div class="section">My Private Diary</div><div class="panel"><label>Entry title</label><input id="noteTitle" placeholder="A memory, thought or experience"><label>Category</label><select id="noteCat"><option>Personal</option><option>Work</option><option>Study</option><option>Travel</option><option>Ideas</option><option>Memories</option></select><label>Write your entry</label><textarea id="noteBody" placeholder="Write freely in Gujarati, Hindi or English..."></textarea><button class="primary" onclick="addNote()">Save private entry</button><p class="muted">Entries stay in this browser on this device. This is not encrypted or cloud-backed.</p></div><div class="panel"><strong>My entries</strong><div id="noteList"></div></div>
+</section>
+<section id="study" class="hidden">
+ <div class="section">Study Planner</div><div class="panel"><label>Exam / Goal</label><input id="studyGoal" placeholder="e.g. GETCO JE Electrical"><label>Subject / Topic</label><input id="studySubject" placeholder="e.g. Circuit Theory"><div class="row"><div><label>Study date</label><input id="studyDate" type="date"></div><div><label>Duration (minutes)</label><input id="studyDuration" type="number" placeholder="60"></div></div><button class="primary" onclick="addStudy()">Add study plan</button></div><div class="panel"><strong>Study schedule</strong><div id="studyList"></div></div>
+</section>
+<section id="billing" class="hidden">
+ <div class="section">Bills & EMI Tracker</div><div class="panel"><label>Bill / EMI name</label><input id="billName" placeholder="e.g. Home loan EMI"><div class="row"><div><label>Amount (₹)</label><input id="billAmount" type="number"></div><div><label>Due date</label><input id="billDate" type="date"></div></div><button class="primary" onclick="addBill()">Save bill</button></div><div class="panel"><strong>Upcoming payments</strong><div id="billList"></div></div>
+</section>
+</main>
+<nav class="nav">
+ <button class="active" data-page="home" onclick="show('home')"><b>⌂</b>Home</button><button data-page="expenses" onclick="show('expenses')"><b>₹</b>Expenses</button><button data-page="tasks" onclick="show('tasks')"><b>✓</b>Tasks</button><button data-page="reminders" onclick="show('reminders')"><b>◷</b>Alarm</button><button data-page="diary" onclick="show('diary')"><b>▤</b>Diary</button>
+</nav>
+<script>
+const keys=['expenses','tasks','reminders','notes','study','bills'];
+let db={}; keys.forEach(k=>{try{db[k]=JSON.parse(localStorage.getItem('mlm_'+k)||'[]')}catch{db[k]=[]}});
+const $=id=>document.getElementById(id), today=new Date().toISOString().slice(0,10);
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+['expDate','taskDate','remDate','studyDate','billDate'].forEach(id=>$(id).value=today);
+function save(k){localStorage.setItem('mlm_'+k,JSON.stringify(db[k]));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
+function addExpense(){let amount=Number($('expAmount').value);if(!amount||amount<1)return alert('Enter a valid amount');db.expenses.unshift({id:Date.now(),amount,cat:$('expCat').value,desc:$('expDesc').value,date:$('expDate').value});$('expAmount').value='';$('expDesc').value='';save('expenses')}
+function addTask(){let name=$('taskName').value.trim();if(!name)return alert('Enter task');db.tasks.unshift({id:Date.now(),name,date:$('taskDate').value,priority:$('taskPriority').value,done:false});$('taskName').value='';save('tasks')}
+function addReminder(){let title=$('remTitle').value.trim(),date=$('remDate').value,time=$('remTime').value;if(!title||!date||!time)return alert('Enter title, date and time');db.reminders.unshift({id:Date.now(),title,date,time,repeat:$('remRepeat').value,fired:false});$('remTitle').value='';save('reminders');checkReminders()}
+function addNote(){let title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!body)return alert('Write something first');db.notes.unshift({id:Date.now(),title:title||'Untitled entry',cat:$('noteCat').value,body,date:today});$('noteTitle').value='';$('noteBody').value='';save('notes')}
+function addStudy(){let goal=$('studyGoal').value.trim(),subject=$('studySubject').value.trim();if(!goal||!subject)return alert('Enter exam and subject');db.study.unshift({id:Date.now(),goal,subject,date:$('studyDate').value,duration:$('studyDuration').value||60});save('study')}
+function addBill(){let name=$('billName').value.trim(),amount=Number($('billAmount').value);if(!name||!amount)return alert('Enter bill name and amount');db.bills.unshift({id:Date.now(),name,amount,date:$('billDate').value,paid:false});$('billName').value='';$('billAmount').value='';save('bills')}
+function del(k,id){db[k]=db[k].filter(x=>x.id!==id);save(k)}
+function render(){
+ $('dashExpense').textContent=money(db.expenses.reduce((s,x)=>s+x.amount,0));$('dashTasks').textContent=db.tasks.filter(x=>!x.done).length;$('dashNotes').textContent=db.notes.length;$('dashReminders').textContent=db.reminders.filter(x=>!x.fired).length;
+ $('expenseTotal').textContent=money(db.expenses.reduce((s,x)=>s+x.amount,0));
+ $('expenseList').innerHTML=db.expenses.map(x=>`<div class="item"><div class="grow"><strong>${esc(x.cat)} · ${money(x.amount)}</strong><span class="tag">${esc(x.date)} · ${esc(x.desc)}</span></div><button class="smallbtn danger" onclick="del('expenses',${x.id})">Delete</button></div>`).join('')||'<div class="empty">No expenses yet.</div>';
+ $('taskList').innerHTML=db.tasks.map(x=>`<div class="item"><input style="width:20px;margin:0" type="checkbox" ${x.done?'checked':''} onchange="toggleTask(${x.id})"><div class="grow ${x.done?'done':''}"><strong>${esc(x.name)}</strong><span class="tag">${esc(x.date)} · ${esc(x.priority)}</span></div><button class="smallbtn danger" onclick="del('tasks',${x.id})">×</button></div>`).join('')||'<div class="empty">No tasks added.</div>';
+ $('reminderList').innerHTML=db.reminders.map(x=>`<div class="item"><div class="grow"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.date)} ${esc(x.time)} · ${esc(x.repeat)}</span></div><button class="smallbtn danger" onclick="del('reminders',${x.id})">×</button></div>`).join('')||'<div class="empty">No reminders saved.</div>';
+ $('noteList').innerHTML=db.notes.map(x=>`<div class="item"><div class="grow"><strong>${esc(x.title)}</strong><span class="tag">${esc(x.date)} · ${esc(x.cat)}</span><div style="white-space:pre-wrap;margin-top:5px">${esc(x.body)}</div></div><button class="smallbtn danger" onclick="del('notes',${x.id})">×</button></div>`).join('')||'<div class="empty">Your private diary is empty.</div>';
+ $('studyList').innerHTML=db.study.map(x=>`<div class="item"><div class="grow"><strong>${esc(x.goal)} · ${esc(x.subject)}</strong><span class="tag">${esc(x.date)} · ${esc(x.duration)} minutes</span></div><button class="smallbtn danger" onclick="del('study',${x.id})">×</button></div>`).join('')||'<div class="empty">No study plans yet.</div>';
+ $('billList').innerHTML=db.bills.map(x=>`<div class="item"><div class="grow"><strong>${esc(x.name)} · ${money(x.amount)}</strong><span class="tag">Due ${esc(x.date)} · ${x.paid?'Paid':'Pending'}</span></div><button class="smallbtn" onclick="toggleBill(${x.id})">${x.paid?'Undo':'Paid'}</button><button class="smallbtn danger" onclick="del('bills',${x.id})">×</button></div>`).join('')||'<div class="empty">No bills added.</div>';
+ $('todayList').innerHTML=[...db.tasks.filter(x=>!x.done&&x.date===today).map(x=>'Task: '+x.name),...db.reminders.filter(x=>x.date===today).map(x=>'Reminder: '+x.title),...db.bills.filter(x=>!x.paid&&x.date===today).map(x=>'Payment due: '+x.name)].map(x=>`<div class="item">${esc(x)}</div>`).join('')||'<div class="empty">Nothing scheduled for today. Enjoy your day!</div>';
+}
+function toggleTask(id){let x=db.tasks.find(x=>x.id===id);if(x)x.done=!x.done;save('tasks')}
+function toggleBill(id){let x=db.bills.find(x=>x.id===id);if(x)x.paid=!x.paid;save('bills')}
+async function enableNotifications(){if(!('Notification'in window))return alert('Notifications are not supported in this browser.');let p=await Notification.requestPermission();alert(p==='granted'?'Notifications enabled while this app is open.':'Notification permission not granted.')}
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;let now=new Date();db.reminders.forEach(r=>{let target=new Date(r.date+'T'+r.time);if(!r.fired&&Math.abs(now-target)<60000){new Notification('MihirOne',{body:r.title});r.fired=true;if(r.repeat==='daily'){let d=new Date(target);d.setDate(d.getDate()+1);r.date=d.toISOString().slice(0,10);r.fired=false}else if(r.repeat==='weekly'){let d=new Date(target);d.setDate(d.getDate()+7);r.date=d.toISOString().slice(0,10);r.fired=false}}});localStorage.setItem('mlm_reminders',JSON.stringify(db.reminders));render()}
+render();setInterval(checkReminders,30000);
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
