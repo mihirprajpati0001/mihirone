@@ -1,0 +1,7 @@
+MihirOne PWA fix pack
+
+Upload/replace manifest.webmanifest in the ROOT of your GitHub repository.
+Upload the entire icons folder to the ROOT of the repository.
+If screenshots/home.png is present, upload the screenshots folder too.
+Do not upload this ZIP file itself. Extract it first.
+Then wait for GitHub Pages to redeploy and rerun PWABuilder.
